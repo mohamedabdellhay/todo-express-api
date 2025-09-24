@@ -1,26 +1,24 @@
 import express from "express";
-import rateLimit from "express-rate-limit";
+import connectDB from "./config/db.js";
+import dotenv from "dotenv";
+import limiter from "./middleware/rateLimiter.js";
+import authMiddleware from "./middleware/authMiddleware.js";
 import userRouter from "./routes/userRouter.js";
+import authRouter from "./routes/authRoute.js";
+import todoRouter from "./routes/todoRouter.js";
 const app = express();
+connectDB();
+dotenv.config();
 
-// Configure the rate limiter
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 20, // Limit each IP to 20 requests per windowMs
-  message: {
-    status: "500",
-    message:
-      "Too many requests from this IP, please try again after 15 minutes",
-  },
-  statusCode: 429, // HTTP status code for "Too Many Requests"
-  headers: true, // Send rate limit info in the X-RateLimit-* headers
-});
-
-// Apply the rate limiter to all requests or specific routes
-app.use(limiter); // Apply to all routes
+app.use(express.json());
+app.use(limiter); // Apply to all routesm
 
 app.use(express.static("uploads"));
-app.use(express.json());
+
+app.use("/auth", authRouter);
+app.use("/api", authMiddleware);
+
+// Apply the rate limiter to all requests or specific routes
 
 app.get("/", (req, res) => {
   res.json({
@@ -37,6 +35,15 @@ app.get("/", (req, res) => {
 });
 
 // endpoints
-app.use("/users", userRouter);
+app.use("/api/users", userRouter);
+app.use("/api/todo", todoRouter);
+
+// 404 Not Found Handler
+app.use((req, res, next) => {
+  res.status(404).json({
+    status: 404,
+    message: "Page not found",
+  });
+});
 
 export default app;

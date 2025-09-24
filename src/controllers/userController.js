@@ -1,5 +1,5 @@
 import userSchema from "../models/userSchema.js";
-
+import Password from "../utils/bcrypt.js";
 class userController {
   // Get all users
   async getAll(req, res) {
@@ -52,7 +52,11 @@ class userController {
        * role: default 'user'
        */
       const body = req.body;
-      const newUser = await userSchema.create(body);
+
+      const newUser = await userSchema.create({
+        ...body,
+        password: await Password.hashPassword(req.body.password),
+      });
       res.status(201).json({
         status: "success",
         message: "User created successfully",
