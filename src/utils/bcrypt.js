@@ -12,21 +12,5 @@ class Password {
   }
 }
 
-// // Example usage:
-// hashPassword("mySecretPassword123")
-//   .then((hash) => console.log("Hashed password:", hash))
-//   .catch((err) => console.error("Error hashing password:", err));
-
-// // Example usage:
-// const storedHash = "$2b$10$abcdefghijklmnopqrstuvwxyza.1234567890abcdefghijkl"; // Replace with a real stored hash
-// verifyPassword("mySecretPassword123", storedHash)
-//   .then((match) => {
-//     if (match) {
-//       console.log("Password verified successfully!");
-//     } else {
-//       console.log("Incorrect password.");
-//     }
-//   })
-//   .catch((err) => console.error("Error verifying password:", err));
-
+// export Password class
 export default Password;
